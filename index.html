@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(145deg,#6f8f7b,#8faa92);
+overflow:hidden;
+}
+
+/* PREMIUM LOADER */
+.loader{
+position:fixed;
+inset:0;
+background:#0f2027;
+display:flex;
+justify-content:center;
+align-items:center;
+z-index:9999;
+flex-direction:column;
+}
+
+.loader-circle{
+width:120px;
+height:120px;
+border-radius:50%;
+border:6px solid rgba(255,255,255,0.1);
+border-top:6px solid #00ffcc;
+animation:spin 1s linear infinite;
+}
+
+.loader-bar{
+margin-top:25px;
+width:200px;
+height:6px;
+background:rgba(255,255,255,0.1);
+border-radius:10px;
+overflow:hidden;
+}
+
+.loader-progress{
+height:100%;
+width:0%;
+background:#00ffcc;
+animation:loadbar 3s ease forwards;
+}
+
+@keyframes spin{
+to{transform:rotate(360deg);}
+}
+
+@keyframes loadbar{
+0%{width:5%;}
+25%{width:35%;}
+50%{width:66%;}
+75%{width:81%;}
+100%{width:100%;}
+}
+
+/* CALCULATOR */
+.wrapper{
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:20px;
+}
+
+.calculator{
+background:#c9d6c3;
+padding:35px;
+border-radius:25px;
+box-shadow:
+20px 20px 40px rgba(0,0,0,0.25),
+-10px -10px 30px rgba(255,255,255,0.4);
+width:380px;
+}
+
+.display{
+height:80px;
+background:#aab8a1;
+border-radius:15px;
+margin-bottom:25px;
+box-shadow:
+inset 6px 6px 12px rgba(0,0,0,0.2),
+inset -6px -6px 12px rgba(255,255,255,0.3);
+display:flex;
+align-items:center;
+justify-content:flex-end;
+padding:20px;
+font-size:28px;
+color:#2f3e2f;
+letter-spacing:2px;
+}
+
+.buttons{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:18px;
+}
+
+button{
+height:65px;
+border:none;
+border-radius:15px;
+font-size:22px;
+cursor:pointer;
+background:#f2f2f2;
+color:#4c5a4c;
+box-shadow:
+6px 6px 12px rgba(0,0,0,0.2),
+-6px -6px 12px rgba(255,255,255,0.7);
+transition:all .15s ease;
+}
+
+button:active{
+transform:translateY(4px);
+box-shadow:
+inset 4px 4px 8px rgba(0,0,0,0.2),
+inset -4px -4px 8px rgba(255,255,255,0.6);
+}
+
+.history-btn{
+width:240px;
+height:55px;
+border-radius:15px;
+background:#1f2e1f;
+color:white;
+font-weight:600;
+letter-spacing:1px;
+box-shadow:8px 8px 18px rgba(0,0,0,0.3);
+}
+
+.history-panel{
+position:fixed;
+right:-350px;
+top:0;
+width:350px;
+height:100vh;
+background:#101b12;
+color:white;
+padding:25px;
+overflow-y:auto;
+transition:.4s ease;
+}
+
+.history-panel.active{
+right:0;
+}
+
+.history-panel h2{
+margin-bottom:20px;
+}
+
+.history-item{
+display:flex;
+align-items:center;
+gap:10px;
+margin-bottom:15px;
+padding:12px;
+background:#1f2e1f;
+border-radius:10px;
+font-size:14px;
+box-shadow:4px 4px 12px rgba(0,0,0,0.3);
+}
+
+.history-item input{
+transform:scale(1.2);
+}
+
+.delete-btn{
+margin-top:10px;
+padding:10px;
+width:100%;
+border-radius:10px;
+background:#ff5c5c;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+.close{
+margin-top:10px;
+padding:10px;
+width:100%;
+border-radius:10px;
+background:#d43c3c;
+color:white;
+border:none;
+cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+<div class="loader-circle"></div>
+<div class="loader-bar">
+<div class="loader-progress"></div>
+</div>
+</div>
+
+<div class="wrapper">
+<div class="calculator">
+<div class="display" id="display">0</div>
+<div class="buttons">
+<button>÷</button>
+<button>×</button>
+<button>C</button>
+<button>%</button>
+
+<button>1</button>
+<button>2</button>
+<button>3</button>
+<button>-</button>
+
+<button>4</button>
+<button>5</button>
+<button>6</button>
+<button>-</button>
+
+<button>7</button>
+<button>8</button>
+<button>9</button>
+<button>+</button>
+
+<button>Ø</button>
+<button>.</button>
+<button>,</button>
+<button>=</button>
+</div>
+</div>
+
+<button class="history-btn" id="historyBtn">History (LocalStorage)</button>
+</div>
+
+<div class="history-panel" id="historyPanel">
+<h2>History</h2>
+<div id="historyList"></div>
+<button class="delete-btn" onclick="deleteSelected()">Delete Selected</button>
+<button class="close" onclick="toggleHistory()">Close</button>
+</div>
+
+<script>
+setTimeout(()=>{
+document.getElementById("loader").style.display="none";
+},3000);
+
+const display=document.getElementById("display");
+const buttons=document.querySelectorAll(".buttons button");
+const historyList=document.getElementById("historyList");
+let currentInput="";
+let historyData=JSON.parse(localStorage.getItem("calcHistory"))||[];
+
+renderHistory();
+
+buttons.forEach(btn=>{
+btn.addEventListener("click",()=>{
+const value=btn.innerText;
+
+if(value==="C"||value==="Ø"){
+currentInput="";
+display.innerText="0";
+return;
+}
+
+if(value==="="){
+try{
+let expression=currentInput
+.replace(/÷/g,"/")
+.replace(/×/g,"*")
+.replace(/,/g,".");
+
+let result=eval(expression);
+display.innerText=result;
+currentInput=result.toString();
+saveHistory(result);
+}catch{
+display.innerText="Error";
+currentInput="";
+}
+return;
+}
+
+currentInput+=value;
+display.innerText=currentInput;
+});
+});
+
+function saveHistory(result){
+const now=new Date();
+let time=now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0");
+let entry={time:time,result:result};
+historyData.unshift(entry);
+if(historyData.length>50)historyData.pop();
+localStorage.setItem("calcHistory",JSON.stringify(historyData));
+renderHistory();
+}
+
+function renderHistory(){
+historyList.innerHTML="";
+historyData.forEach((item,index)=>{
+const div=document.createElement("div");
+div.classList.add("history-item");
+
+const checkbox=document.createElement("input");
+checkbox.type="checkbox";
+checkbox.dataset.index=index;
+
+const text=document.createElement("span");
+text.innerText=item.time+" = "+item.result;
+
+div.appendChild(checkbox);
+div.appendChild(text);
+
+historyList.appendChild(div);
+});
+}
+
+function deleteSelected(){
+const checkboxes=document.querySelectorAll(".history-item input:checked");
+let indexes=[...checkboxes].map(cb=>parseInt(cb.dataset.index));
+
+historyData=historyData.filter((_,i)=>!indexes.includes(i));
+
+localStorage.setItem("calcHistory",JSON.stringify(historyData));
+renderHistory();
+}
+
+function toggleHistory(){
+document.getElementById("historyPanel").classList.toggle("active");
+}
+
+document.getElementById("historyBtn").addEventListener("click",toggleHistory);
+</script>
+
+</body>
+</html>
